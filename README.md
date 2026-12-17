@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SyncSlack
+
+**A collaborative workspace management platform designed to bring teams, projects, conversations, and tasks together in one place.**
+
+SyncSlack is a full-stack web application focused on simplifying team collaboration and workspace management. It provides a centralized environment where users can organize workspaces, communicate through channels, manage projects, and track tasks using a Kanban-style workflow.
+
+## Features
+
+- **Authentication:** User registration and login with credential-based authentication.
+- **Workspaces:** Create and manage collaborative workspaces.
+- **Channels:** Organize team conversations within dedicated channels.
+- **Project Management:** Create and manage projects within workspaces.
+- **Task Management:** Organize tasks using a Kanban board.
+- **Task Comments:** Add comments to tasks for better collaboration.
+- **Workspace Members:** Manage workspace membership.
+- **Search:** Search across application resources.
+- **Notifications:** Application notification functionality.
+
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| Backend | Next.js API Routes |
+| Authentication | NextAuth.js v5, bcryptjs |
+| Database | PostgreSQL |
+| ORM | Prisma 7 |
+| Validation | Zod |
+| Icons | Lucide React |
+| Database Adapter | Prisma PostgreSQL Adapter |
+
+## Project Structure
+
+```text
+syncslack/
+├── prisma/
+│   └── schema.prisma
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   ├── (dashboard)/
+│   │   ├── api/
+│   │   ├── globals.css
+│   │   └── page.tsx
+│   ├── components/
+│   │   ├── channels/
+│   │   ├── layout/
+│   │   ├── projects/
+│   │   ├── tasks/
+│   │   └── workspaces/
+│   ├── lib/
+│   └── validations/
+├── prisma.config.ts
+├── package.json
+└── README.md
+```
 
 ## Getting Started
 
-First, run the development server:
+Follow these steps to run SyncSlack locally.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Divya15072006/SyncSlack.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd SyncSlack
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root.
+
+Add the environment variables required by the application, including your PostgreSQL database connection and authentication configuration.
+
+Refer to `prisma.config.ts` and the authentication configuration for the exact variable names.
+
+**Never commit your `.env` file or expose credentials publicly.**
+
+### 5. Set up the database
+
+Make sure PostgreSQL is running and your database connection is configured.
+
+Run the appropriate Prisma migration command for your project schema.
+
+### 6. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development Status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+SyncSlack is actively under development. New features, improvements, and refinements are being introduced as development progresses.
 
-## Learn More
+## Future Improvements
 
-To learn more about Next.js, take a look at the following resources:
+- Real-time messaging and collaboration.
+- Enhanced notification experience.
+- Advanced project tracking.
+- Improved workspace collaboration.
+- Additional productivity features.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Author
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Divya Bodake**
 
-## Deploy on Vercel
+GitHub: [@Divya15072006](https://github.com/Divya15072006)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Built to explore full-stack development and create better ways for teams to collaborate.*
