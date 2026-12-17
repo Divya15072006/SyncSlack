@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI coding tool configuration
+.agents/
+.claude/
+.cursor/
+.devin/
