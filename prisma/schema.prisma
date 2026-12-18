@@ -38,7 +38,6 @@ model User {
   createdTasks  Task[]            @relation("CreatedTasks")
   comments      Comment[]
   messages      Message[]
-
 }
 
 model Workspace {
@@ -52,7 +51,7 @@ model Workspace {
   members     WorkspaceMember[]
   projects    Project[]
   channels    Channel[]
-   invites Invite[]
+  invites     Invite[]
 }
 
 model WorkspaceMember {
@@ -67,6 +66,8 @@ model WorkspaceMember {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([userId, workspaceId])
+  @@index([userId])
+  @@index([workspaceId])
 }
 
 model Project {
@@ -82,6 +83,8 @@ model Project {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   tasks       Task[]
+
+  @@index([workspaceId])
 }
 
 model Task {
@@ -105,6 +108,10 @@ model Task {
   creator     User       @relation("CreatedTasks", fields: [creatorId], references: [id], onDelete: Cascade)
 
   comments    Comment[]
+
+  @@index([projectId, status])
+  @@index([assigneeId])
+  @@index([creatorId])
 }
 
 model Comment {
@@ -118,6 +125,9 @@ model Comment {
 
   authorId  String
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+  @@index([authorId])
 }
 
 model Channel {
@@ -133,6 +143,7 @@ model Channel {
   messages    Message[]
 
   @@unique([workspaceId, name])
+  @@index([workspaceId])
 }
 
 model Message {
@@ -146,6 +157,9 @@ model Message {
 
   senderId  String
   sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+  @@index([senderId])
 }
 
 model Invite {
@@ -160,6 +174,8 @@ model Invite {
   createdAt   DateTime  @default(now())
 
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
 }
 
 model PasswordResetToken {
@@ -170,4 +186,5 @@ model PasswordResetToken {
   createdAt DateTime @default(now())
 
   @@unique([email, token])
+  @@index([expiresAt])
 }

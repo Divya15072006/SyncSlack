@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { sendPasswordResetEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   try {
@@ -50,8 +51,7 @@ export async function POST(req: Request) {
 
     const resetUrl = `${baseUrl}/reset-password?token=${token}`;
 
-    // Temporary dev log until Resend email integration is added
-    console.log("Password reset link:", resetUrl);
+    await sendPasswordResetEmail(normalizedEmail, resetUrl);
 
     return NextResponse.json({
       message: "If an account exists for that email, a reset link has been sent.",
