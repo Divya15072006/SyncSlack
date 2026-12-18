@@ -36,7 +36,12 @@ interface ChannelItem {
   description: string | null;
 }
 
-export default function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -114,6 +119,7 @@ export default function Sidebar() {
         setChannels((prev) => [...prev, data.channel]);
         setNewChannelName("");
         setShowNewChannelInput(false);
+        onClose?.();
         router.push(`/workspaces/channels/${data.channel.id}`);
       }
     } catch {
@@ -135,194 +141,221 @@ export default function Sidebar() {
   const memberCount = activeWorkspace?._count?.members;
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r-2 border-slate-800 bg-[#0B1120] text-slate-300 shadow-xl">
-      {/* Workspace Switcher */}
-      <div className="relative flex h-14 items-center justify-between border-b border-slate-800 px-3">
-        <button
-          type="button"
-          onClick={() => setShowWorkspaceMenu((prev) => !prev)}
-          className="flex w-full items-center justify-between rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-left transition-all duration-200 hover:border-emerald-400/60 hover:bg-slate-800 hover:shadow-[0_0_16px_rgba(16,185,129,0.28)]"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-xs font-bold text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.45)]">
-              {workspaceInitials}
-            </div>
-            <div>
-              <p className="line-clamp-1 text-sm font-semibold leading-none text-white">
-                {activeWorkspace?.name || "Loading..."}
-              </p>
-              <p className="mt-1 text-[11px] text-emerald-400/90">
-                {memberCount !== undefined
-                  ? `${memberCount} ${memberCount === 1 ? "member" : "members"}`
-                  : "Workspace"}
-              </p>
-            </div>
-          </div>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" />
-        </button>
+    <>
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+        />
+      )}
 
-        {/* Workspace Dropdown */}
-        {showWorkspaceMenu && workspaces.length > 0 && (
-          <div className="absolute left-3 right-3 top-14 z-30 rounded-lg border border-slate-700 bg-slate-900 py-1 shadow-2xl">
-            {workspaces.map((ws) => (
-              <button
-                key={ws.id}
-                type="button"
-                onClick={() => {
-                  setActiveWorkspace(ws);
-                  setShowWorkspaceMenu(false);
-                }}
-                className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition hover:bg-emerald-500/20 hover:text-emerald-300 ${
-                  activeWorkspace?.id === ws.id
-                    ? "bg-emerald-500/20 font-semibold text-emerald-300"
-                    : "text-slate-300"
-                }`}
-              >
-                <span className="truncate">{ws.name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Main Navigation */}
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-        <nav className="space-y-1.5">
-          <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Workspace
-          </p>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.28)]"
-                    : "border-transparent text-slate-300 hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-white hover:shadow-[0_0_16px_rgba(16,185,129,0.3)]"
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 transition-colors ${
-                    isActive
-                      ? "text-emerald-400"
-                      : "text-slate-400 group-hover:text-emerald-400"
-                  }`}
-                />
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Team Channels Section */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between px-2 pb-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Channels
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setShowNewChannelInput((prev) => !prev);
-                setChannelError("");
-              }}
-              title="Create channel"
-              className="rounded-md border border-slate-800 bg-slate-900 p-1 text-slate-300 transition-all duration-200 hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300 hover:shadow-[0_0_14px_rgba(16,185,129,0.35)]"
-            >
-              {showNewChannelInput ? (
-                <X className="h-3.5 w-3.5" />
-              ) : (
-                <Plus className="h-3.5 w-3.5" />
-              )}
-            </button>
-          </div>
-
-          {showNewChannelInput && (
-            <form onSubmit={handleCreateChannel} className="mb-2 space-y-1.5 px-1">
-              <div className="flex items-center gap-1">
-                <input
-                  type="text"
-                  value={newChannelName}
-                  onChange={(e) => setNewChannelName(e.target.value)}
-                  placeholder="e.g. design"
-                  autoFocus
-                  className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={creatingChannel || !newChannelName.trim()}
-                  className="rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition-all duration-200 hover:bg-emerald-400 hover:shadow-[0_0_12px_rgba(16,185,129,0.5)] disabled:opacity-50"
-                >
-                  {creatingChannel ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    "Add"
-                  )}
-                </button>
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col border-r border-slate-800/80 bg-[#0d1117] text-slate-300 transition-transform duration-200 lg:sticky lg:top-0 lg:z-10 lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Workspace Switcher */}
+        <div className="relative flex h-14 items-center gap-2 border-b border-slate-800/80 px-3">
+          <button
+            type="button"
+            onClick={() => setShowWorkspaceMenu((prev) => !prev)}
+            className="flex min-w-0 flex-1 items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-left transition hover:border-slate-700 hover:bg-slate-800/80"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-600 text-xs font-semibold text-white">
+                {workspaceInitials}
               </div>
-              {channelError && (
-                <p className="text-[11px] text-rose-400">{channelError}</p>
-              )}
-            </form>
-          )}
-
-          {loadingChannels ? (
-            <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-500">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
-              Loading channels...
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium leading-none text-slate-100">
+                  {activeWorkspace?.name || "Loading..."}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  {memberCount !== undefined
+                    ? `${memberCount} ${memberCount === 1 ? "member" : "members"}`
+                    : "Workspace"}
+                </p>
+              </div>
             </div>
-          ) : (
-            channels.map((channel) => {
-              const href = `/workspaces/channels/${channel.id}`;
-              const isActive = pathname === href;
-              return (
-                <Link
-                  key={channel.id}
-                  href={href}
-                  className={`group flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-all duration-200 ${
-                    isActive
-                      ? "border-emerald-400/60 bg-emerald-500/20 font-semibold text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.28)]"
-                      : "border-transparent text-slate-300 hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-white hover:shadow-[0_0_16px_rgba(16,185,129,0.3)]"
+            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+          </button>
+
+          {/* Mobile Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          {/* Workspace Dropdown */}
+          {showWorkspaceMenu && workspaces.length > 0 && (
+            <div className="absolute left-3 right-3 top-14 z-50 rounded-lg border border-slate-700/80 bg-slate-900 py-1 shadow-xl">
+              {workspaces.map((ws) => (
+                <button
+                  key={ws.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkspace(ws);
+                    setShowWorkspaceMenu(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition hover:bg-slate-800 ${
+                    activeWorkspace?.id === ws.id
+                      ? "bg-emerald-500/15 font-medium text-emerald-400"
+                      : "text-slate-300"
                   }`}
                 >
-                  <Hash
-                    className={`h-3.5 w-3.5 transition-colors ${
-                      isActive
-                        ? "text-emerald-400"
-                        : "text-slate-500 group-hover:text-emerald-400"
-                    }`}
-                  />
-                  <span className="truncate">{channel.name}</span>
-                </Link>
-              );
-            })
+                  <span className="truncate">{ws.name}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
-      </div>
 
-      {/* Bottom Workspace Settings */}
-      <div className="border-t border-slate-800 p-3">
-        <Link
-          href="/workspaces/settings"
-          className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 ${
-            pathname === "/workspaces/settings"
-              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.28)]"
-              : "border-transparent text-slate-300 hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-white hover:shadow-[0_0_16px_rgba(16,185,129,0.3)]"
-          }`}
-        >
-          <Settings
-            className={`h-4 w-4 transition-colors ${
+        {/* Main Navigation */}
+        <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+          <nav className="space-y-1">
+            <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Workspace
+            </p>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={onClose}
+                  className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? "bg-emerald-500/15 text-emerald-400"
+                      : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 ${
+                      isActive
+                        ? "text-emerald-400"
+                        : "text-slate-500 group-hover:text-slate-300"
+                    }`}
+                  />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Team Channels Section */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between px-2.5 pb-1">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                Channels
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNewChannelInput((prev) => !prev);
+                  setChannelError("");
+                }}
+                title="Create channel"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-emerald-400"
+              >
+                {showNewChannelInput ? (
+                  <X className="h-3.5 w-3.5" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+
+            {showNewChannelInput && (
+              <form onSubmit={handleCreateChannel} className="mb-2 space-y-1.5 px-1">
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={newChannelName}
+                    onChange={(e) => setNewChannelName(e.target.value)}
+                    placeholder="e.g. design"
+                    autoFocus
+                    className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={creatingChannel || !newChannelName.trim()}
+                    className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                  >
+                    {creatingChannel ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      "Add"
+                    )}
+                  </button>
+                </div>
+                {channelError && (
+                  <p className="text-[11px] text-rose-400">{channelError}</p>
+                )}
+              </form>
+            )}
+
+            {loadingChannels ? (
+              <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-500">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-500" />
+                Loading channels...
+              </div>
+            ) : (
+              channels.map((channel) => {
+                const href = `/workspaces/channels/${channel.id}`;
+                const isActive = pathname === href;
+                return (
+                  <Link
+                    key={channel.id}
+                    href={href}
+                    onClick={onClose}
+                    className={`group flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm transition ${
+                      isActive
+                        ? "bg-emerald-500/15 font-medium text-emerald-400"
+                        : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                    }`}
+                  >
+                    <Hash
+                      className={`h-3.5 w-3.5 ${
+                        isActive
+                          ? "text-emerald-400"
+                          : "text-slate-500 group-hover:text-slate-300"
+                      }`}
+                    />
+                    <span className="truncate">{channel.name}</span>
+                  </Link>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Bottom Workspace Settings */}
+        <div className="border-t border-slate-800/80 p-3">
+          <Link
+            href="/workspaces/settings"
+            onClick={onClose}
+            className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition ${
               pathname === "/workspaces/settings"
-                ? "text-emerald-400"
-                : "text-slate-400 group-hover:text-emerald-400"
+                ? "bg-emerald-500/15 text-emerald-400"
+                : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
             }`}
-          />
-          Workspace Settings
-        </Link>
-      </div>
-    </aside>
+          >
+            <Settings
+              className={`h-4 w-4 ${
+                pathname === "/workspaces/settings"
+                  ? "text-emerald-400"
+                  : "text-slate-500 group-hover:text-slate-300"
+              }`}
+            />
+            Workspace Settings
+          </Link>
+        </div>
+      </aside>
+    </>
   );
 }

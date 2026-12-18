@@ -38,6 +38,7 @@ model User {
   createdTasks  Task[]            @relation("CreatedTasks")
   comments      Comment[]
   messages      Message[]
+
 }
 
 model Workspace {
@@ -51,6 +52,7 @@ model Workspace {
   members     WorkspaceMember[]
   projects    Project[]
   channels    Channel[]
+   invites Invite[]
 }
 
 model WorkspaceMember {
@@ -144,4 +146,28 @@ model Message {
 
   senderId  String
   sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  workspaceId String
+  role        String    @default("MEMBER")
+  expiresAt   DateTime
+  maxUses     Int?
+  uses        Int       @default(0)
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([email, token])
 }
