@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { updateTaskSchema } from "@/validations/task";
 
-// PATCH: Update task status, priority, or assignee
+// PATCH: Update task details, status, priority, assignee, or due date
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ taskId: string }> }
@@ -50,9 +50,20 @@ export async function PATCH(
     const updatedTask = await prisma.task.update({
       where: { id: taskId },
       data: {
-        status: parsed.data.status,
-        priority: parsed.data.priority,
-        assigneeId: parsed.data.assigneeId,
+        ...(parsed.data.title !== undefined && { title: parsed.data.title }),
+        ...(parsed.data.description !== undefined && {
+          description: parsed.data.description,
+        }),
+        ...(parsed.data.status !== undefined && { status: parsed.data.status }),
+        ...(parsed.data.priority !== undefined && {
+          priority: parsed.data.priority,
+        }),
+        ...(parsed.data.assigneeId !== undefined && {
+          assigneeId: parsed.data.assigneeId,
+        }),
+        ...(parsed.data.dueDate !== undefined && {
+          dueDate: parsed.data.dueDate ? new Date(parsed.data.dueDate) : null,
+        }),
       },
       include: {
         project: {
@@ -60,6 +71,9 @@ export async function PATCH(
         },
         assignee: {
           select: { id: true, name: true, email: true },
+        },
+        _count: {
+          select: { comments: true },
         },
       },
     });

@@ -12,12 +12,16 @@ export const createTaskSchema = z.object({
     .optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
   assigneeId: z.string().optional().nullable(),
+  dueDate: z.string().nullable().optional(),
 });
 
 export const updateTaskSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(120).optional(),
+  description: z.string().trim().max(1000).nullable().optional(),
   status: z.enum(["TODO", "IN_PROGRESS", "COMPLETED"]).optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
-  assigneeId: z.string().optional().nullable(),
+  assigneeId: z.string().nullable().optional(),
+  dueDate: z.string().nullable().optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;

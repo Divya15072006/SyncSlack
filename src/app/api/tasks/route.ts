@@ -70,7 +70,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const { projectId, title, description, priority, assigneeId } = parsed.data;
+    const { projectId, title, description, priority, assigneeId, dueDate } =
+      parsed.data;
 
     const project = await prisma.project.findUnique({
       where: { id: projectId },
@@ -106,6 +107,7 @@ export async function POST(req: Request) {
         projectId,
         creatorId: session.user.id,
         assigneeId: assigneeId || null,
+        dueDate: dueDate ? new Date(dueDate) : null,
       },
       include: {
         project: {
