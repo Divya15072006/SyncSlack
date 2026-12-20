@@ -58,24 +58,28 @@ export default async function WorkspacesPage() {
       value: projectCount,
       icon: FolderKanban,
       href: "/workspaces/projects",
+      iconWrapClass: "bg-[#EFF6FF] border-[#DBEAFE] text-[#2563EB]",
     },
     {
       label: "Open Tasks",
       value: activeTaskCount,
       icon: Clock,
       href: "/workspaces/tasks",
+      iconWrapClass: "bg-[#FFF8EB] border-[#FDE68A] text-[#D97706]",
     },
     {
       label: "Completed",
       value: completedTaskCount,
       icon: CheckSquare,
       href: "/workspaces/tasks",
+      iconWrapClass: "bg-[#ECFDF5] border-[#D1FAE5] text-[#059669]",
     },
     {
       label: "Channels",
       value: channelCount,
       icon: Hash,
       href: "/workspaces",
+      iconWrapClass: "bg-[#F5F3FF] border-[#EDE9FE] text-[#7C3AED]",
     },
   ];
 
@@ -84,16 +88,16 @@ export default async function WorkspacesPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-xl font-semibold tracking-tight text-[#0F172A]">
             Welcome back, {firstName}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#64748B]">
             Overview of your active workspaces, tasks, and channels.
           </p>
         </div>
         <Link
           href="/workspaces/tasks"
-          className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 transition hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
         >
           View all tasks
           <ArrowRight className="h-3.5 w-3.5" />
@@ -108,17 +112,19 @@ export default async function WorkspacesPage() {
             <Link
               key={stat.label}
               href={stat.href}
-              className="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/80 p-3.5 backdrop-blur-sm transition hover:border-emerald-400/70 hover:shadow-[0_0_16px_rgba(16,185,129,0.12)] dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-emerald-500/60 sm:p-4"
+              className="group flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]"
             >
               <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-[#64748B]">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#0F172A]">
                   {stat.value}
                 </p>
               </div>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/70 bg-slate-50 text-slate-600 transition group-hover:border-emerald-200 group-hover:bg-emerald-50 group-hover:text-emerald-600 dark:border-slate-700/70 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:border-emerald-500/40 dark:group-hover:bg-emerald-500/15 dark:group-hover:text-emerald-400">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${stat.iconWrapClass}`}
+              >
                 <Icon className="h-4 w-4" />
               </div>
             </Link>

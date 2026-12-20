@@ -16,7 +16,7 @@ export default function DashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#0d1016]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F8FAFC] text-[#0F172A]">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

@@ -38,6 +38,7 @@ model User {
   createdTasks  Task[]            @relation("CreatedTasks")
   comments      Comment[]
   messages      Message[]
+  messageReads  MessageRead[]
 }
 
 model Workspace {
@@ -109,7 +110,6 @@ model Task {
 
   externalKey String?
 
-
   comments    Comment[]
 
   @@index([projectId, status])
@@ -150,16 +150,19 @@ model Channel {
 }
 
 model Message {
-  id        String   @id @default(cuid())
-  content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String              @id @default(cuid())
+  content     String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 
-  channelId String
-  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  channelId   String
+  channel     Channel             @relation(fields: [channelId], references: [id], onDelete: Cascade)
 
-  senderId  String
-  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User                @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  reads       MessageRead[]
+  attachments MessageAttachment[]
 
   @@index([channelId, createdAt])
   @@index([senderId])
@@ -190,4 +193,32 @@ model PasswordResetToken {
 
   @@unique([email, token])
   @@index([expiresAt])
+}
+
+model MessageRead {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  readAt    DateTime @default(now())
+
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([messageId])
+  @@index([userId])
+}
+
+model MessageAttachment {
+  id        String   @id @default(cuid())
+  messageId String
+  name      String
+  url       String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
 }

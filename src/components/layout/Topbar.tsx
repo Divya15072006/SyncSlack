@@ -14,8 +14,6 @@ import {
   Loader2,
   X,
   CheckCheck,
-  Sun,
-  Moon,
   Menu,
 } from "lucide-react";
 
@@ -49,8 +47,6 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
   const notifContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const [isDark, setIsDark] = useState(false);
-
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults | null>(null);
   const [searching, setSearching] = useState(false);
@@ -68,30 +64,6 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
     .join("")
     .toUpperCase()
     .slice(0, 2);
-
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("syncslack_theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const shouldBeDark = savedTheme ? savedTheme === "dark" : prefersDark;
-
-      setIsDark(shouldBeDark);
-      document.documentElement.classList.toggle("dark", shouldBeDark);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  function toggleTheme() {
-    const nextDark = !isDark;
-    setIsDark(nextDark);
-    document.documentElement.classList.toggle("dark", nextDark);
-    try {
-      localStorage.setItem("syncslack_theme", nextDark ? "dark" : "light");
-    } catch {
-      // ignore
-    }
-  }
 
   useEffect(() => {
     try {
@@ -208,14 +180,14 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
       results.messages.length > 0);
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/80 px-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 sm:gap-4 sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white px-3 sm:gap-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {/* Mobile Sidebar Toggle */}
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation menu"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:hidden"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0F172A] lg:hidden"
         >
           <Menu className="h-4 w-4" />
         </button>
@@ -225,7 +197,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
           ref={searchContainerRef}
           className="relative w-full max-w-xs sm:w-80"
         >
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]" />
           <input
             type="text"
             value={query}
@@ -234,11 +206,11 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
               if (results) setOpenDropdown(true);
             }}
             placeholder="Search tasks, projects, messages..."
-            className="w-full rounded-lg border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100"
+            className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-8 pr-7 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
 
           {searching ? (
-            <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-emerald-600" />
+            <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-[#2563EB]" />
           ) : (
             query && (
               <button
@@ -248,7 +220,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                   setResults(null);
                   setOpenDropdown(false);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -257,16 +229,16 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
 
           {/* Search Results Dropdown */}
           {openDropdown && results && (
-            <div className="absolute left-0 right-0 top-10 z-40 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white/95 p-2 shadow-xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/95">
+            <div className="absolute left-0 right-0 top-10 z-40 max-h-80 overflow-y-auto rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
               {!hasAnyResults ? (
-                <p className="py-4 text-center text-xs text-slate-400">
+                <p className="py-4 text-center text-xs text-[#94A3B8]">
                   No matches found for &ldquo;{query.trim()}&rdquo;
                 </p>
               ) : (
                 <div className="space-y-3">
                   {results.projects.length > 0 && (
                     <div>
-                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                         Projects
                       </p>
                       {results.projects.map((p) => (
@@ -274,10 +246,10 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                           key={p.id}
                           type="button"
                           onClick={() => navigateAndClose("/workspaces/projects")}
-                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-emerald-500/10"
+                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-[#EFF6FF]"
                         >
-                          <FolderKanban className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                          <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                          <FolderKanban className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                          <span className="truncate font-medium text-[#0F172A]">
                             {p.name}
                           </span>
                         </button>
@@ -287,7 +259,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
 
                   {results.tasks.length > 0 && (
                     <div>
-                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                         Tasks
                       </p>
                       {results.tasks.map((t) => (
@@ -295,15 +267,15 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                           key={t.id}
                           type="button"
                           onClick={() => navigateAndClose("/workspaces/tasks")}
-                          className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-emerald-500/10"
+                          className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-[#EFF6FF]"
                         >
                           <span className="flex min-w-0 items-center gap-2">
-                            <CheckSquare className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                            <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                            <CheckSquare className="h-3.5 w-3.5 shrink-0 text-[#8B5CF6]" />
+                            <span className="truncate font-medium text-[#0F172A]">
                               {t.title}
                             </span>
                           </span>
-                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="shrink-0 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-medium text-[#475569]">
                             {t.status}
                           </span>
                         </button>
@@ -313,7 +285,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
 
                   {results.messages.length > 0 && (
                     <div>
-                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                         Channel Messages
                       </p>
                       {results.messages.map((m) => (
@@ -323,13 +295,13 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                           onClick={() =>
                             navigateAndClose(`/workspaces/channels/${m.channel.id}`)
                           }
-                          className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-emerald-500/10"
+                          className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-[#EFF6FF]"
                         >
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                            <Hash className="h-3 w-3 text-emerald-500" />
+                          <span className="flex items-center gap-1 text-[11px] font-semibold text-[#0F172A]">
+                            <Hash className="h-3 w-3 text-[#2563EB]" />
                             {m.channel.name} · {m.sender.name}
                           </span>
-                          <span className="line-clamp-1 text-slate-500 dark:text-slate-400">
+                          <span className="line-clamp-1 text-[#64748B]">
                             {m.content}
                           </span>
                         </button>
@@ -345,45 +317,32 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
 
       {/* Right Controls */}
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-        {/* Theme Toggle */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
-        >
-          {isDark ? (
-            <Sun className="h-4 w-4 text-amber-400" />
-          ) : (
-            <Moon className="h-4 w-4" />
-          )}
-        </button>
-
         {/* Notifications */}
         <div ref={notifContainerRef} className="relative">
           <button
             type="button"
             onClick={() => setOpenNotifs((prev) => !prev)}
             aria-label="Notifications"
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
             title="Notifications"
           >
             <Bell className="h-4 w-4" />
             {unreadCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-semibold text-white">
+                {unreadCount}
+              </span>
             )}
           </button>
 
           {openNotifs && (
-            <div className="fixed left-3 right-3 top-16 z-40 overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/95 sm:absolute sm:left-auto sm:right-0 sm:top-10 sm:w-80">
-              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
+            <div className="fixed left-3 right-3 top-16 z-40 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-10 sm:w-80">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                  <span className="text-xs font-semibold text-[#0F172A]">
                     Notifications
                   </span>
                   {unreadCount > 0 && (
-                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="rounded-full bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
                       {unreadCount} new
                     </span>
                   )}
@@ -393,7 +352,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 transition hover:text-emerald-800 dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] transition-colors hover:text-[#1D4ED8]"
                   >
                     <CheckCheck className="h-3.5 w-3.5" />
                     Mark read
@@ -401,14 +360,14 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                 )}
               </div>
 
-              <div className="max-h-80 divide-y divide-slate-200/70 overflow-y-auto dark:divide-slate-800">
+              <div className="max-h-80 divide-y divide-[#F1F5F9] overflow-y-auto">
                 {loadingNotifs ? (
-                  <div className="flex items-center justify-center gap-2 py-6 text-xs text-slate-400">
-                    <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                  <div className="flex items-center justify-center gap-2 py-6 text-xs text-[#64748B]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                     Loading updates...
                   </div>
                 ) : notifications.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-slate-400">
+                  <div className="py-8 text-center text-xs text-[#94A3B8]">
                     You&apos;re all caught up.
                   </div>
                 ) : (
@@ -419,35 +378,35 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
                         key={item.id}
                         type="button"
                         onClick={() => handleNotificationClick(item)}
-                        className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition hover:bg-emerald-500/10 ${
-                          isUnread ? "bg-emerald-500/5" : ""
+                        className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-[#F8FAFC] ${
+                          isUnread ? "bg-[#EFF6FF]/60" : ""
                         }`}
                       >
-                        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                           {item.type === "TASK" && (
-                            <CheckSquare className="h-3.5 w-3.5 text-amber-500" />
+                            <CheckSquare className="h-3.5 w-3.5 text-[#8B5CF6]" />
                           )}
                           {item.type === "COMMENT" && (
-                            <MessageSquare className="h-3.5 w-3.5 text-sky-500" />
+                            <MessageSquare className="h-3.5 w-3.5 text-[#2563EB]" />
                           )}
                           {item.type === "MESSAGE" && (
-                            <Hash className="h-3.5 w-3.5 text-emerald-500" />
+                            <Hash className="h-3.5 w-3.5 text-[#10B981]" />
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">
+                            <p className="truncate text-xs font-medium text-[#0F172A]">
                               {item.title}
                             </p>
                             {isUnread && (
-                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
                             )}
                           </div>
-                          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-600 dark:text-slate-400">
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#64748B]">
                             {item.description}
                           </p>
-                          <p className="mt-1 text-[10px] text-slate-400">
+                          <p className="mt-1 text-[10px] text-[#94A3B8]">
                             {new Date(item.createdAt).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -466,12 +425,12 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
         {/* User Avatar */}
         <div
           title={displayName}
-          className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-0.5 sm:py-0.5 sm:pl-0.5 sm:pr-2.5 dark:border-slate-700 dark:bg-slate-800"
+          className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white p-0.5 sm:py-0.5 sm:pl-0.5 sm:pr-2.5"
         >
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-semibold text-white">
+          <div className="flex h-6 w-6 items-center justify-center rounded-full border border-[#DBEAFE] bg-[#EFF6FF] text-[11px] font-semibold text-[#1D4ED8]">
             {initials}
           </div>
-          <span className="hidden max-w-[100px] truncate text-xs font-medium text-slate-800 dark:text-slate-100 md:inline">
+          <span className="hidden max-w-[100px] truncate text-xs font-medium text-[#0F172A] md:inline">
             {displayName}
           </span>
         </div>
@@ -482,7 +441,7 @@ export default function Topbar({ userName, onMenuClick }: TopbarProps) {
           onClick={() => signOut({ callbackUrl: "/login" })}
           aria-label="Sign out"
           title="Sign out"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-rose-500/60 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 sm:px-2.5"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2 text-xs font-medium text-[#475569] transition-colors hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#B91C1C] sm:px-2.5"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Sign Out</span>

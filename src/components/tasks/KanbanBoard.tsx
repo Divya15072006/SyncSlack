@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Calendar,
   Download,
+  CheckCircle2,
 } from "lucide-react";
 import TaskCommentsModal from "./TaskCommentsModal";
 import JiraImportModal from "./JiraImportModal";
@@ -63,32 +64,40 @@ interface TaskItem {
   };
 }
 
-const COLUMNS: { key: TaskStatus; label: string; badgeClass: string }[] = [
+const COLUMNS: {
+  key: TaskStatus;
+  label: string;
+  containerClass: string;
+  badgeClass: string;
+  dragTargetClass: string;
+}[] = [
   {
     key: "TODO",
     label: "To Do",
-    badgeClass:
-      "bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    containerClass: "bg-[#EFF6FF] border-[#DBEAFE] border-t-[3px] border-t-[#3B82F6]",
+    badgeClass: "bg-[#DBEAFE] text-[#1D4ED8]",
+    dragTargetClass: "ring-2 ring-[#3B82F6]/30 border-[#3B82F6]",
   },
   {
     key: "IN_PROGRESS",
     label: "In Progress",
-    badgeClass:
-      "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+    containerClass: "bg-[#F5F3FF] border-[#EDE9FE] border-t-[3px] border-t-[#8B5CF6]",
+    badgeClass: "bg-[#EDE9FE] text-[#6D28D9]",
+    dragTargetClass: "ring-2 ring-[#8B5CF6]/30 border-[#8B5CF6]",
   },
   {
     key: "COMPLETED",
     label: "Completed",
-    badgeClass:
-      "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+    containerClass: "bg-[#ECFDF5] border-[#D1FAE5] border-t-[3px] border-t-[#10B981]",
+    badgeClass: "bg-[#D1FAE5] text-[#047857]",
+    dragTargetClass: "ring-2 ring-[#10B981]/30 border-[#10B981]",
   },
 ];
 
 const PRIORITY_STYLES: Record<Priority, string> = {
-  LOW: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
-  MEDIUM:
-    "bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
-  HIGH: "bg-rose-500/10 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+  LOW: "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]",
+  MEDIUM: "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]",
+  HIGH: "bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]",
 };
 
 function formatDueDate(isoDate: string | null, status: TaskStatus) {
@@ -110,28 +119,24 @@ function formatDueDate(isoDate: string | null, status: TaskStatus) {
   if (status === "COMPLETED") {
     return {
       label,
-      className:
-        "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+      className: "bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]",
     };
   }
   if (diffDays < 0) {
     return {
       label: `Overdue · ${label}`,
-      className:
-        "bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+      className: "bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]",
     };
   }
   if (diffDays === 0) {
     return {
       label: "Due today",
-      className:
-        "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+      className: "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]",
     };
   }
   return {
     label,
-    className:
-      "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    className: "bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]",
   };
 }
 
@@ -491,25 +496,25 @@ export default function KanbanBoard() {
 
   return (
     <div className="space-y-5">
-      {/* Top Header & Primary Action */}
+      {/* Top Header & Primary Actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-xl font-semibold tracking-tight text-[#0F172A]">
             Task Board
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-[#64748B]">
             Drag cards between columns, click the pencil to edit, or filter below.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowJiraModal(true)}
             disabled={projects.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] shadow-xs transition-colors hover:bg-[#F8FAFC] hover:border-[#CBD5E1] disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5 text-[#64748B]" />
             Import from Jira
           </button>
 
@@ -517,7 +522,7 @@ export default function KanbanBoard() {
             type="button"
             onClick={() => setShowForm((prev) => !prev)}
             disabled={projects.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#1E293B] disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             {showForm ? "Cancel" : "New Task"}
@@ -527,22 +532,22 @@ export default function KanbanBoard() {
 
       {/* Filter Toolbar */}
       {projects.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white/70 p-2.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search tasks..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
           <select
             value={selectedProjectFilter}
             onChange={(e) => setSelectedProjectFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="ALL">All Projects</option>
             {projects.map((p) => (
@@ -557,7 +562,7 @@ export default function KanbanBoard() {
             onChange={(e) =>
               setPriorityFilter(e.target.value as "ALL" | Priority)
             }
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="ALL">All Priorities</option>
             <option value="HIGH">High</option>
@@ -568,7 +573,7 @@ export default function KanbanBoard() {
           <select
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="ALL">All Assignees</option>
             <option value="UNASSIGNED">Unassigned</option>
@@ -583,10 +588,10 @@ export default function KanbanBoard() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
             >
               <X className="h-3.5 w-3.5" />
-              Clear
+              Clear filters
             </button>
           )}
         </div>
@@ -594,7 +599,7 @@ export default function KanbanBoard() {
 
       {/* Board-level Error Banner */}
       {boardError && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
           <span className="inline-flex items-center gap-1.5">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {boardError}
@@ -602,7 +607,7 @@ export default function KanbanBoard() {
           <button
             type="button"
             onClick={() => setBoardError("")}
-            className="rounded p-0.5 hover:bg-red-100 dark:hover:bg-red-900/40"
+            className="rounded p-0.5 hover:bg-[#FECACA]/60"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -613,28 +618,28 @@ export default function KanbanBoard() {
       {showForm && (
         <form
           onSubmit={handleCreateTask}
-          className="space-y-4 rounded-xl border border-slate-200/90 bg-white/80 p-4 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70 sm:p-5"
+          className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5"
         >
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-semibold text-[#0F172A]">
             Create a New Task
           </h2>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400">
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Project *
               </label>
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
                 required
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -645,13 +650,13 @@ export default function KanbanBoard() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Priority
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as Priority)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               >
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
@@ -660,13 +665,13 @@ export default function KanbanBoard() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Assign To (optional)
               </label>
               <select
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               >
                 <option value="">Unassigned</option>
                 {members.map((m) => (
@@ -680,7 +685,7 @@ export default function KanbanBoard() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Task Title *
               </label>
               <input
@@ -689,25 +694,25 @@ export default function KanbanBoard() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Build REST API for user authentication"
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Due Date (optional)
               </label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-medium text-[#334155]">
               Description (optional)
             </label>
             <input
@@ -715,7 +720,7 @@ export default function KanbanBoard() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add acceptance criteria or technical notes..."
-              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
@@ -723,14 +728,14 @@ export default function KanbanBoard() {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:bg-[#F8FAFC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50"
             >
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create Task
@@ -741,16 +746,16 @@ export default function KanbanBoard() {
 
       {/* Kanban Columns */}
       {loading ? (
-        <div className="flex items-center gap-2 py-4 text-sm text-slate-500 dark:text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+        <div className="flex items-center gap-2 py-6 text-sm text-[#64748B]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
           Loading task board...
         </div>
       ) : projects.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
-          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+        <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center">
+          <p className="text-sm font-medium text-[#0F172A]">
             Create a project first
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[#64748B]">
             Go to Projects in the sidebar and create a project before adding tasks.
           </p>
         </div>
@@ -766,32 +771,29 @@ export default function KanbanBoard() {
                 onDragOver={(e) => handleDragOver(e, col.key)}
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, col.key)}
-                className={`flex min-h-[240px] flex-col rounded-xl border p-3.5 transition-colors ${
-                  isDragTarget
-                    ? "border-emerald-500 bg-emerald-500/5 ring-2 ring-emerald-500/20 dark:border-emerald-400 dark:bg-emerald-500/10"
-                    : "border-slate-200/90 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-900/50"
-                }`}
+                className={`flex min-h-[260px] flex-col rounded-xl border p-3 transition-all ${
+                  col.containerClass
+                } ${isDragTarget ? col.dragTargetClass : ""}`}
               >
                 <div className="mb-3 flex items-center justify-between px-1">
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${col.badgeClass}`}
-                  >
-                    {col.label}
-                  </span>
-                  <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-                    {colTasks.length}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {col.key === "COMPLETED" && (
+                      <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
+                    )}
+                    <h2 className="text-sm font-semibold text-[#0F172A]">
+                      {col.label}
+                    </h2>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${col.badgeClass}`}
+                    >
+                      {colTasks.length}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex-1 space-y-3">
+                <div className="flex-1 space-y-2.5">
                   {colTasks.length === 0 ? (
-                    <div
-                      className={`rounded-lg border border-dashed py-8 text-center text-xs transition ${
-                        isDragTarget
-                          ? "border-emerald-400 text-emerald-600 dark:text-emerald-300"
-                          : "border-slate-300/80 bg-white/50 text-slate-400 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-500"
-                      }`}
-                    >
+                    <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-white/60 py-8 text-center text-xs text-[#94A3B8]">
                       {isDragTarget
                         ? `Drop to move to ${col.label}`
                         : hasActiveFilters
@@ -810,17 +812,17 @@ export default function KanbanBoard() {
                           draggable
                           onDragStart={(e) => handleDragStart(e, task.id)}
                           onDragEnd={handleDragEnd}
-                          className={`group cursor-grab rounded-lg border bg-white p-3.5 shadow-2xs transition active:cursor-grabbing dark:bg-slate-900/90 ${
+                          className={`group cursor-grab rounded-xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all active:cursor-grabbing ${
                             isDragging
-                              ? "scale-[0.98] border-emerald-500 opacity-50"
-                              : "border-slate-200/90 hover:border-emerald-400/70 hover:shadow-[0_0_14px_rgba(16,185,129,0.12)] dark:border-slate-800 dark:hover:border-emerald-500/60"
+                              ? "scale-[0.98] border-[#2563EB] opacity-60"
+                              : "border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-1.5">
-                              <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:text-emerald-500 dark:text-slate-600" />
+                              <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#CBD5E1] transition-colors group-hover:text-[#64748B]" />
                               <span
-                                className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
                                   PRIORITY_STYLES[task.priority]
                                 }`}
                               >
@@ -838,7 +840,7 @@ export default function KanbanBoard() {
                                   })
                                 }
                                 title="Task comments"
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] transition-colors hover:text-[#2563EB]"
                               >
                                 <MessageSquare className="h-3.5 w-3.5" />
                                 {task._count?.comments ?? 0}
@@ -848,7 +850,7 @@ export default function KanbanBoard() {
                                 type="button"
                                 onClick={() => openEditModal(task)}
                                 title="Edit task"
-                                className="text-slate-400 transition hover:text-emerald-600 dark:text-slate-500 dark:hover:text-emerald-400"
+                                className="text-[#94A3B8] transition-colors hover:text-[#0F172A]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -861,10 +863,10 @@ export default function KanbanBoard() {
                                     ? "Click again to confirm delete"
                                     : "Delete task"
                                 }
-                                className={`inline-flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium transition ${
+                                className={`inline-flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium transition-colors ${
                                   isConfirmingDelete
-                                    ? "bg-rose-600 text-white hover:bg-rose-700"
-                                    : "text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
+                                    ? "bg-[#DC2626] text-white hover:bg-[#B91C1C]"
+                                    : "text-[#94A3B8] hover:text-[#DC2626]"
                                 }`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -873,26 +875,26 @@ export default function KanbanBoard() {
                             </div>
                           </div>
 
-                          <h3 className="mt-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                          <h3 className="mt-2.5 text-sm font-medium leading-snug text-[#0F172A]">
                             {task.title}
                           </h3>
 
                           {task.description && (
-                            <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
                               {task.description}
                             </p>
                           )}
 
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                            <span className="inline-flex items-center gap-1">
-                              <FolderKanban className="h-3 w-3" />
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2.5 text-[11px] text-[#64748B]">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-medium text-[#475569]">
+                              <FolderKanban className="h-3 w-3 text-[#64748B]" />
                               {task.project.name}
                             </span>
 
                             <div className="flex flex-wrap items-center gap-1.5">
                               {due && (
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${due.className}`}
+                                  className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${due.className}`}
                                 >
                                   <Calendar className="h-2.5 w-2.5" />
                                   {due.label}
@@ -900,15 +902,15 @@ export default function KanbanBoard() {
                               )}
 
                               {task.assignee && (
-                                <span className="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                                  <UserIcon className="h-3 w-3" />
+                                <span className="inline-flex items-center gap-1 font-medium text-[#334155]">
+                                  <UserIcon className="h-3 w-3 text-[#94A3B8]" />
                                   {task.assignee.name}
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          {/* Stage Move Controls (kept for mobile/touch & quick click) */}
+                          {/* Stage Move Controls */}
                           <div className="mt-2.5 flex items-center justify-between gap-1.5 pt-1">
                             {task.status !== "TODO" ? (
                               <button
@@ -921,7 +923,7 @@ export default function KanbanBoard() {
                                       : "TODO"
                                   )
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-medium text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                               >
                                 <ArrowLeft className="h-3 w-3" />
                                 {task.status === "COMPLETED"
@@ -943,7 +945,7 @@ export default function KanbanBoard() {
                                       : "COMPLETED"
                                   )
                                 }
-                                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-emerald-700"
+                                className="inline-flex items-center gap-1 rounded-md bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1E293B]"
                               >
                                 {task.status === "TODO" ? "Start" : "Complete"}
                                 <ArrowRight className="h-3 w-3" />
@@ -964,35 +966,35 @@ export default function KanbanBoard() {
       {/* Edit Task Modal */}
       {editingTask && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]"
           onClick={() => setEditingTask(null)}
         >
           <form
             onSubmit={handleSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+            className="w-full max-w-md space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-semibold text-[#0F172A]">
                 Edit Task
               </h2>
               <button
                 type="button"
                 onClick={() => setEditingTask(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                className="rounded-md p-1 text-[#94A3B8] transition-colors hover:bg-[#F1F5F9] hover:text-[#475569]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {editError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400">
+              <div className="rounded-lg border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
                 {editError}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Title *
               </label>
               <input
@@ -1000,12 +1002,12 @@ export default function KanbanBoard() {
                 required
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-[#334155]">
                 Description
               </label>
               <textarea
@@ -1013,19 +1015,19 @@ export default function KanbanBoard() {
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
                 placeholder="Add acceptance criteria or technical notes..."
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#334155]">
                   Status
                 </label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as TaskStatus)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                 >
                   <option value="TODO">To Do</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -1034,13 +1036,13 @@ export default function KanbanBoard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#334155]">
                   Priority
                 </label>
                 <select
                   value={editPriority}
                   onChange={(e) => setEditPriority(e.target.value as Priority)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                 >
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
@@ -1051,13 +1053,13 @@ export default function KanbanBoard() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#334155]">
                   Assignee
                 </label>
                 <select
                   value={editAssigneeId}
                   onChange={(e) => setEditAssigneeId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                 >
                   <option value="">Unassigned</option>
                   {editMembers.map((m) => (
@@ -1069,14 +1071,14 @@ export default function KanbanBoard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[#334155]">
                   Due Date (optional)
                 </label>
                 <input
                   type="date"
                   value={editDueDate}
                   onChange={(e) => setEditDueDate(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
                 />
               </div>
             </div>
@@ -1085,14 +1087,14 @@ export default function KanbanBoard() {
               <button
                 type="button"
                 onClick={() => setEditingTask(null)}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:bg-[#F8FAFC]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50"
               >
                 {savingEdit && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

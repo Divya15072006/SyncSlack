@@ -42,6 +42,27 @@ interface JiraImportModalProps {
   onImported: () => Promise<void> | void;
 }
 
+const STATUS_BADGE_STYLES: Record<TaskStatus, { label: string; className: string }> = {
+  TODO: {
+    label: "To Do",
+    className: "bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE]",
+  },
+  IN_PROGRESS: {
+    label: "In Progress",
+    className: "bg-[#F5F3FF] text-[#6D28D9] border border-[#EDE9FE]",
+  },
+  COMPLETED: {
+    label: "Completed",
+    className: "bg-[#ECFDF5] text-[#047857] border border-[#D1FAE5]",
+  },
+};
+
+const PRIORITY_BADGE_STYLES: Record<Priority, string> = {
+  LOW: "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]",
+  MEDIUM: "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]",
+  HIGH: "bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]",
+};
+
 function mapCsvStatus(raw: string): TaskStatus {
   const s = raw.trim().toLowerCase();
   if (s.includes("done") || s.includes("complete") || s.includes("closed")) {
@@ -325,27 +346,27 @@ export default function JiraImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+        className="w-full max-w-2xl space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-sm font-semibold text-[#0F172A]">
               Import from Jira
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#64748B]">
               Pull issues directly via Jira API or upload a CSV export as a fallback.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-md p-1 text-[#94A3B8] transition-colors hover:bg-[#F1F5F9] hover:text-[#475569]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -353,13 +374,13 @@ export default function JiraImportModal({
 
         {/* Target Project */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="block text-xs font-medium text-[#334155]">
             Target SyncSlack Project
           </label>
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] transition-colors hover:border-[#CBD5E1] focus:border-[#2563EB] focus:outline-none"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -370,7 +391,7 @@ export default function JiraImportModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex gap-2 border-b border-[#E2E8F0]">
           <button
             type="button"
             onClick={() => {
@@ -379,10 +400,10 @@ export default function JiraImportModal({
               setError("");
               setResultMsg("");
             }}
-            className={`border-b-2 px-3 py-2 text-xs font-medium transition ${
+            className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === "api"
-                ? "border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "border-[#2563EB] text-[#2563EB]"
+                : "border-transparent text-[#64748B] hover:text-[#0F172A]"
             }`}
           >
             Direct Jira API
@@ -395,10 +416,10 @@ export default function JiraImportModal({
               setError("");
               setResultMsg("");
             }}
-            className={`border-b-2 px-3 py-2 text-xs font-medium transition ${
+            className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === "csv"
-                ? "border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
-                : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "border-[#2563EB] text-[#2563EB]"
+                : "border-transparent text-[#64748B] hover:text-[#0F172A]"
             }`}
           >
             Upload CSV (Fallback)
@@ -407,15 +428,15 @@ export default function JiraImportModal({
 
         {/* Tab Content */}
         {activeTab === "api" ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <p className="text-xs text-[#475569]">
               Fetches issues using your configured Jira API credentials.
             </p>
             <button
               type="button"
               onClick={handleFetchFromJira}
               disabled={loadingFetch}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#1E293B] disabled:opacity-50"
             >
               {loadingFetch ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -426,12 +447,12 @@ export default function JiraImportModal({
             </button>
           </div>
         ) : (
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center transition hover:border-emerald-500 dark:border-slate-700 dark:bg-slate-800/40">
-            <Upload className="h-5 w-5 text-slate-400" />
-            <span className="mt-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-5 text-center transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]/40">
+            <Upload className="h-5 w-5 text-[#64748B]" />
+            <span className="mt-1.5 text-xs font-medium text-[#0F172A]">
               Click to select a Jira CSV export (.csv)
             </span>
-            <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="mt-0.5 text-[11px] text-[#64748B]">
               Reads Summary, Description, Status, Priority, Due date, and Issue key
             </span>
             <input
@@ -445,7 +466,7 @@ export default function JiraImportModal({
 
         {/* Error / Success Messages */}
         {error && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs text-[#B91C1C]">
             <span className="inline-flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {error}
@@ -467,7 +488,7 @@ export default function JiraImportModal({
         )}
 
         {resultMsg && (
-          <div className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/50 dark:text-emerald-300">
+          <div className="flex items-center gap-1.5 rounded-lg border border-[#D1FAE5] bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#047857]">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {resultMsg}
           </div>
@@ -477,62 +498,70 @@ export default function JiraImportModal({
         {previewTasks.length > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-medium text-[#64748B]">
                 {selectedCount} of {previewTasks.length} selected
               </span>
               <button
                 type="button"
                 onClick={toggleSelectAll}
-                className="text-[11px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                className="text-[11px] font-semibold text-[#2563EB] hover:underline"
               >
                 {allSelected ? "Deselect all" : "Select all"}
               </button>
             </div>
 
-            <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-800">
+            <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2">
               {previewTasks.map((t, idx) => {
                 const formattedDue = formatPreviewDate(t.dueDate);
+                const statusBadge = STATUS_BADGE_STYLES[t.status];
+
                 return (
                   <label
                     key={`${t.externalKey ?? "csv"}-${idx}`}
-                    className="flex cursor-pointer items-start gap-2.5 rounded-md p-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-transparent bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-[#CBD5E1]"
                   >
                     <input
                       type="checkbox"
                       checked={t.selected}
                       onChange={() => toggleTask(idx)}
-                      className="mt-0.5 accent-emerald-600"
+                      className="mt-0.5 accent-[#2563EB]"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {t.externalKey && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="rounded border border-[#E2E8F0] bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-semibold text-[#475569]">
                             {t.externalKey}
                           </span>
                         )}
-                        <span className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">
+                        <span className="truncate text-xs font-medium text-[#0F172A]">
                           {t.title}
                         </span>
                       </div>
 
                       {t.description && (
-                        <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 line-clamp-1 text-[11px] text-[#64748B]">
                           {t.description}
                         </p>
                       )}
 
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
-                        <span>{t.status}</span>
-                        <span>•</span>
-                        <span>{t.priority}</span>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+                        <span
+                          className={`rounded-md px-1.5 py-0.5 font-semibold ${statusBadge.className}`}
+                        >
+                          {statusBadge.label}
+                        </span>
+                        <span
+                          className={`rounded-md px-1.5 py-0.5 font-semibold ${
+                            PRIORITY_BADGE_STYLES[t.priority]
+                          }`}
+                        >
+                          {t.priority}
+                        </span>
                         {formattedDue && (
-                          <>
-                            <span>•</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Calendar className="h-2.5 w-2.5" />
-                              {formattedDue}
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-medium text-[#475569]">
+                            <Calendar className="h-2.5 w-2.5 text-[#94A3B8]" />
+                            {formattedDue}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -548,7 +577,7 @@ export default function JiraImportModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A]"
           >
             Close
           </button>
@@ -556,7 +585,7 @@ export default function JiraImportModal({
             type="button"
             onClick={handleImport}
             disabled={importing || selectedCount === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#1E293B] disabled:opacity-50"
           >
             {importing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

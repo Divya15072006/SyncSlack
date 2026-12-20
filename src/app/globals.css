@@ -1,279 +1,151 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
-/* Smooth spring-like transitions across surfaces, cards, and buttons */
-body,
-header,
-main,
-aside,
-div,
-form,
-section,
-a,
-input,
-select,
-textarea {
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.15s ease,
-    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #0b1324;
+  --bg-sidebar-elevated: #141f38;
+  --bg-sidebar-hover: #1a2847;
+
+  /* Borders */
+  --border-hairline: #e2e8f0;
+  --border-sidebar: #1e293b;
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --text-sidebar: #cbd5e1;
+  --text-sidebar-active: #ffffff;
+
+  /* Brand & Actions */
+  --accent-primary: #2563eb;
+  --accent-dark-btn: #0f172a;
+
+  /* Column Tints & Top Accent Bars */
+  --col-backlog-bg: #fff8eb;
+  --col-backlog-accent: #f59e0b;
+  --col-backlog-badge-bg: #fef3c7;
+  --col-backlog-badge-text: #b45309;
+
+  --col-todo-bg: #eff6ff;
+  --col-todo-accent: #3b82f6;
+  --col-todo-badge-bg: #dbeafe;
+  --col-todo-badge-text: #1d4ed8;
+
+  --col-progress-bg: #f5f3ff;
+  --col-progress-accent: #8b5cf6;
+  --col-progress-badge-bg: #ede9fe;
+  --col-progress-badge-text: #6d28d9;
+
+  --col-done-bg: #ecfdf5;
+  --col-done-accent: #10b981;
+  --col-done-badge-bg: #d1fae5;
+  --col-done-badge-text: #047857;
 }
 
-/* =========================================================
-   STRONG LUMINOUS HOVER GLOW FOR ALL BUTTONS & SIDEBAR LINKS
-   ========================================================= */
-button:not(:disabled) {
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+  }
 }
 
-button:not(:disabled):hover {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow:
-    0 0 22px rgba(16, 185, 129, 0.55),
-    0 0 42px rgba(16, 185, 129, 0.25) !important;
+/* Reusable Design System Classes */
+@layer components {
+  .saas-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .saas-card-hover {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .saas-card-hover:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .kanban-column {
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-top-width: 3px;
+  }
+
+  .kanban-column-backlog {
+    background-color: var(--col-backlog-bg);
+    border-top-color: var(--col-backlog-accent);
+  }
+
+  .kanban-column-todo {
+    background-color: var(--col-todo-bg);
+    border-top-color: var(--col-todo-accent);
+  }
+
+  .kanban-column-progress {
+    background-color: var(--col-progress-bg);
+    border-top-color: var(--col-progress-accent);
+  }
+
+  .kanban-column-done {
+    background-color: var(--col-done-bg);
+    border-top-color: var(--col-done-accent);
+  }
+
+  .btn-primary-dark {
+    background-color: var(--accent-dark-btn);
+    color: #ffffff;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 150ms ease;
+  }
+
+  .btn-primary-dark:hover {
+    background-color: #1e293b;
+  }
+
+  .btn-secondary-outline {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .btn-secondary-outline:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+  }
 }
 
-aside a:hover {
-  transform: translateX(3px) scale(1.015);
-  box-shadow:
-    0 0 22px rgba(16, 185, 129, 0.48),
-    inset 0 0 12px rgba(16, 185, 129, 0.18) !important;
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* =========================================================
-   LIGHT GLASSMORPHISM: Richer Mesh + Crisp Outlined Glass Cards
-   ========================================================= */
-html:not(.dark) main {
-  background-color: #dce6f2;
-  background-image:
-    radial-gradient(at 14% 16%, rgba(16, 185, 129, 0.34) 0px, transparent 50%),
-    radial-gradient(at 84% 14%, rgba(14, 165, 233, 0.28) 0px, transparent 48%),
-    radial-gradient(at 74% 78%, rgba(245, 158, 11, 0.22) 0px, transparent 52%),
-    radial-gradient(at 20% 84%, rgba(20, 184, 166, 0.28) 0px, transparent 50%);
-  background-attachment: fixed;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* Frosted Cards (div, form, section) with Crisp Borders + Inner Specular Rim */
-html:not(.dark) main div.bg-white,
-html:not(.dark) main form.bg-white,
-html:not(.dark) main section.bg-white {
-  background: rgba(255, 255, 255, 0.52) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(15, 23, 42, 0.18) !important;
-  box-shadow:
-    0 10px 28px -6px rgba(15, 23, 42, 0.12),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95) !important;
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
-/* Card Hover in Light Mode: Lift + Scale + Vivid Emerald Border & Aura */
-html:not(.dark) main div.bg-white:hover,
-html:not(.dark) main form.bg-white:hover,
-html:not(.dark) main section.bg-white:hover {
-  background: rgba(255, 255, 255, 0.76) !important;
-  border-color: #059669 !important;
-  transform: translateY(-4px) scale(1.02);
-  box-shadow:
-    0 16px 36px -4px rgba(16, 185, 129, 0.38),
-    0 0 28px rgba(16, 185, 129, 0.32),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 1) !important;
-}
-
-/* Keep nested feed/column containers translucent so they don't stack into solid white */
-html:not(.dark) main .bg-slate-50,
-html:not(.dark) main .bg-slate-50\/60,
-html:not(.dark) main .bg-slate-50\/70,
-html:not(.dark) main .bg-slate-50\/80,
-html:not(.dark) main .bg-slate-100,
-html:not(.dark) main .bg-slate-100\/90 {
-  background: rgba(241, 245, 249, 0.38) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-color: rgba(15, 23, 42, 0.14) !important;
-}
-
-html:not(.dark) .border-slate-200,
-html:not(.dark) .border-slate-200\/80,
-html:not(.dark) .border-slate-200\/90,
-html:not(.dark) .border-slate-300,
-html:not(.dark) .border-slate-100 {
-  border-color: rgba(15, 23, 42, 0.16) !important;
-}
-
-html:not(.dark) input,
-html:not(.dark) select,
-html:not(.dark) textarea {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(15, 23, 42, 0.22) !important;
-  color: #0f172a;
-}
-
-html:not(.dark) input:focus,
-html:not(.dark) select:focus,
-html:not(.dark) textarea:focus {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-color: #059669 !important;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
-}
-
-/* Vibrant Emerald Primary Buttons in Light Glass Mode */
-html:not(.dark) button.bg-slate-900 {
-  background-color: #059669 !important;
-  color: #ffffff !important;
-  border: 1px solid #047857 !important;
-}
-
-html:not(.dark) button.bg-slate-900:hover:not(:disabled) {
-  background-color: #047857 !important;
-}
-
-/* =========================================================
-   DARK GLASSMORPHISM: Midnight Mesh + Smoked Translucent Cards
-   ========================================================= */
-.dark main {
-  background-color: #090f1d;
-  background-image:
-    radial-gradient(at 18% 16%, rgba(16, 185, 129, 0.28) 0px, transparent 48%),
-    radial-gradient(at 84% 18%, rgba(56, 189, 248, 0.22) 0px, transparent 46%),
-    radial-gradient(at 75% 80%, rgba(245, 158, 11, 0.15) 0px, transparent 50%),
-    radial-gradient(at 20% 84%, rgba(20, 184, 166, 0.22) 0px, transparent 48%);
-  background-attachment: fixed;
-}
-
-.dark main div.bg-white,
-.dark main form.bg-white,
-.dark main section.bg-white {
-  background: rgba(15, 23, 42, 0.58) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
-  box-shadow:
-    0 12px 32px -6px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14) !important;
-}
-
-/* Card Hover in Dark Mode: Lift + Scale Bigger + Luminous Neon-Emerald Aura */
-.dark main div.bg-white:hover,
-.dark main form.bg-white:hover,
-.dark main section.bg-white:hover {
-  background: rgba(30, 41, 59, 0.76) !important;
-  border-color: rgba(52, 211, 153, 0.88) !important;
-  transform: translateY(-4px) scale(1.02);
-  box-shadow:
-    0 16px 38px -4px rgba(16, 185, 129, 0.45),
-    0 0 32px rgba(52, 211, 153, 0.36),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24) !important;
-}
-
-/* Fix Kanban Columns, Empty Dropzones & Nested Containers in Dark Mode */
-.dark main .bg-slate-50,
-.dark main .bg-slate-50\/60,
-.dark main .bg-slate-50\/70,
-.dark main .bg-slate-50\/80,
-.dark main .bg-slate-100,
-.dark main .bg-slate-100\/90,
-.dark main .bg-gray-50,
-.dark main .bg-gray-100 {
-  background: rgba(15, 23, 42, 0.46) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-color: rgba(148, 163, 184, 0.24) !important;
-}
-
-/* Fix ADMIN & Status Badges inside cards in Dark Mode */
-.dark main span.bg-white,
-.dark main span.bg-slate-100 {
-  background: rgba(16, 185, 129, 0.18) !important;
-  color: #6ee7b7 !important;
-  border: 1px solid rgba(52, 211, 153, 0.42) !important;
-}
-
-.dark .border-slate-200,
-.dark .border-slate-200\/80,
-.dark .border-slate-200\/90,
-.dark .border-slate-300,
-.dark .border-slate-100 {
-  border-color: rgba(148, 163, 184, 0.26) !important;
-}
-
-.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(148, 163, 184, 0.20) !important;
-}
-
-.dark .text-slate-900 {
-  color: #f8fafc;
-}
-
-.dark .text-slate-800 {
-  color: #f1f5f9;
-}
-
-.dark .text-slate-700 {
-  color: #e2e8f0;
-}
-
-.dark .text-slate-600 {
-  color: #cbd5e1;
-}
-
-.dark .text-slate-500 {
-  color: #94a3b8;
-}
-
-.dark input,
-.dark select,
-.dark textarea {
-  background: rgba(9, 15, 29, 0.78) !important;
-  backdrop-filter: blur(10px);
-  color: #f8fafc;
-  border: 1.5px solid rgba(148, 163, 184, 0.34) !important;
-}
-
-.dark input:focus,
-.dark select:focus,
-.dark textarea:focus {
-  border-color: #10b981 !important;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.38);
-}
-
-/* Luminous Emerald Primary Buttons in Dark Glass Mode */
-.dark button.bg-slate-900 {
-  background-color: #10b981 !important;
-  color: #06281e !important;
-  font-weight: 600;
-  border: 1px solid #34d399 !important;
-}
-
-.dark button.bg-slate-900:hover:not(:disabled) {
-  background-color: #34d399 !important;
-}
-
-/* =========================================================
-   LARGER, BOLDER HEADINGS INSIDE RECTANGULAR CARDS
-   ========================================================= */
-main div.bg-white h2,
-main div.bg-white h3,
-main form.bg-white h2,
-main form.bg-white h3,
-main section.bg-white h2,
-main section.bg-white h3 {
-  font-size: 1.15rem !important; /* ~18.5px instead of 14px */
-  font-weight: 700 !important;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-}
-
-/* Also scale up card-level labels/titles like "Select Workspace" & Workspace/Project card headers */
-main div.bg-white > label:first-child,
-main form.bg-white > label:first-child,
-main div.bg-white .text-base.font-semibold,
-main div.bg-white .text-sm.font-semibold,
-main form.bg-white .text-base.font-semibold,
-main form.bg-white .text-sm.font-semibold {
-  font-size: 1.1rem !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em;
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

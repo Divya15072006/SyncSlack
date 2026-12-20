@@ -21,6 +21,15 @@ interface TaskCommentsModalProps {
   onCommentAdded: () => void;
 }
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function TaskCommentsModal({
   taskId,
   taskTitle,
@@ -83,13 +92,21 @@ export default function TaskCommentsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg border border-slate-200 bg-white shadow-lg">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-xl border border-[#E2E8F0] bg-white shadow-xl"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div className="flex items-center gap-2 pr-4">
-            <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
-            <h2 className="line-clamp-1 text-sm font-semibold text-slate-900">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+          <div className="flex items-center gap-2.5 pr-4">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#DBEAFE] bg-[#EFF6FF]">
+              <MessageSquare className="h-3.5 w-3.5 text-[#2563EB]" />
+            </div>
+            <h2 className="line-clamp-1 text-sm font-semibold text-[#0F172A]">
               {taskTitle}
             </h2>
           </div>
@@ -97,34 +114,39 @@ export default function TaskCommentsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1 text-[#94A3B8] transition-colors hover:bg-[#F1F5F9] hover:text-[#475569]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Comments Thread */}
-        <div className="flex-1 space-y-3 overflow-y-auto p-5">
+        <div className="flex-1 space-y-2.5 overflow-y-auto p-5">
           {loading ? (
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin" />
+            <div className="flex items-center gap-2 py-4 text-xs text-[#64748B]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
               Loading discussion...
             </div>
           ) : comments.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">
+            <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] py-8 text-center text-xs text-[#94A3B8]">
               No comments yet. Start the discussion below!
-            </p>
+            </div>
           ) : (
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="rounded-md border border-slate-100 bg-slate-50 p-3"
+                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800">
-                    {comment.author.name}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-[#EFF6FF] text-[10px] font-semibold text-[#1D4ED8]">
+                      {getInitials(comment.author.name)}
+                    </div>
+                    <span className="text-xs font-semibold text-[#0F172A]">
+                      {comment.author.name}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#94A3B8]">
                     {new Date(comment.createdAt).toLocaleString([], {
                       month: "short",
                       day: "numeric",
@@ -133,7 +155,7 @@ export default function TaskCommentsModal({
                     })}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                <p className="mt-2 pl-8 text-xs leading-relaxed text-[#334155]">
                   {comment.content}
                 </p>
               </div>
@@ -144,10 +166,12 @@ export default function TaskCommentsModal({
         {/* New Comment Form */}
         <form
           onSubmit={handleAddComment}
-          className="border-t border-slate-200 p-4 space-y-2"
+          className="space-y-2 border-t border-[#E2E8F0] bg-[#F8FAFC]/60 p-4"
         >
           {error && (
-            <p className="text-xs font-medium text-red-600">{error}</p>
+            <p className="rounded-md border border-[#FECACA] bg-[#FEE2E2] px-2.5 py-1.5 text-xs font-medium text-[#B91C1C]">
+              {error}
+            </p>
           )}
 
           <div className="flex items-center gap-2">
@@ -156,12 +180,12 @@ export default function TaskCommentsModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write a comment or update..."
-              className="flex-1 rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+              className="flex-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:outline-none"
             />
             <button
               type="submit"
               disabled={submitting || !content.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#1E293B] disabled:opacity-50"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
