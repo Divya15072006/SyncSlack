@@ -107,7 +107,8 @@ model Task {
   creatorId   String
   creator     User       @relation("CreatedTasks", fields: [creatorId], references: [id], onDelete: Cascade)
 
-dueDate     DateTime?
+  externalKey String?
+
 
   comments    Comment[]
 

@@ -16,8 +16,10 @@ import {
   X,
   AlertCircle,
   Calendar,
+  Download,
 } from "lucide-react";
 import TaskCommentsModal from "./TaskCommentsModal";
+import JiraImportModal from "./JiraImportModal";
 
 type TaskStatus = "TODO" | "IN_PROGRESS" | "COMPLETED";
 type Priority = "LOW" | "MEDIUM" | "HIGH";
@@ -165,6 +167,7 @@ export default function KanbanBoard() {
 
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [showJiraModal, setShowJiraModal] = useState(false);
 
   // Drag-and-drop state
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
@@ -499,15 +502,27 @@ export default function KanbanBoard() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowForm((prev) => !prev)}
-          disabled={projects.length === 0}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
-        >
-          <Plus className="h-4 w-4" />
-          {showForm ? "Cancel" : "New Task"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowJiraModal(true)}
+            disabled={projects.length === 0}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Download className="h-4 w-4" />
+            Import from Jira
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowForm((prev) => !prev)}
+            disabled={projects.length === 0}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" />
+            {showForm ? "Cancel" : "New Task"}
+          </button>
+        </div>
       </div>
 
       {/* Filter Toolbar */}
@@ -1096,6 +1111,17 @@ export default function KanbanBoard() {
           taskTitle={activeCommentTask.title}
           onClose={() => setActiveCommentTask(null)}
           onCommentAdded={loadBoardData}
+        />
+      )}
+
+      {/* Jira Import Modal */}
+      {showJiraModal && (
+        <JiraImportModal
+          projects={projects}
+          defaultProjectId={projectId}
+          creatorId={members[0]?.user.id || ""}
+          onClose={() => setShowJiraModal(false)}
+          onImported={loadBoardData}
         />
       )}
     </div>
