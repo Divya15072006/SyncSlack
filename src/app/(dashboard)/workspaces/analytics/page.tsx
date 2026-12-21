@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getUserAnalytics, type ProjectStat } from "@/lib/analytics";
 import {
   CheckCircle2,
   Clock,
@@ -20,60 +20,20 @@ export default async function AnalyticsPage() {
   let mediumCount = 0;
   let lowCount = 0;
   let memberCount = 0;
-  let projectStats: {
-    id: string;
-    name: string;
-    workspaceName: string;
-    total: number;
-    completed: number;
-  }[] = [];
+  let projectStats: ProjectStat[] = [];
+  let cacheStatus: "HIT" | "MISS" = "MISS";
 
   if (userId) {
-    const memberships = await prisma.workspaceMember.findMany({
-      where: { userId },
-      select: { workspaceId: true },
-    });
-
-    const workspaceIds = memberships.map((m) => m.workspaceId);
-
-    if (workspaceIds.length > 0) {
-      const [tasks, members, projects] = await Promise.all([
-        prisma.task.findMany({
-          where: { project: { workspaceId: { in: workspaceIds } } },
-          select: { status: true, priority: true, projectId: true },
-        }),
-        prisma.workspaceMember.count({
-          where: { workspaceId: { in: workspaceIds } },
-        }),
-        prisma.project.findMany({
-          where: { workspaceId: { in: workspaceIds } },
-          include: {
-            workspace: { select: { name: true } },
-            tasks: { select: { status: true } },
-          },
-        }),
-      ]);
-
-      memberCount = members;
-
-      for (const t of tasks) {
-        if (t.status === "TODO") todoCount++;
-        else if (t.status === "IN_PROGRESS") inProgressCount++;
-        else if (t.status === "COMPLETED") completedCount++;
-
-        if (t.priority === "HIGH") highCount++;
-        else if (t.priority === "MEDIUM") mediumCount++;
-        else if (t.priority === "LOW") lowCount++;
-      }
-
-      projectStats = projects.map((p) => ({
-        id: p.id,
-        name: p.name,
-        workspaceName: p.workspace.name,
-        total: p.tasks.length,
-        completed: p.tasks.filter((t) => t.status === "COMPLETED").length,
-      }));
-    }
+    const analytics = await getUserAnalytics(userId);
+    todoCount = analytics.todoCount;
+    inProgressCount = analytics.inProgressCount;
+    completedCount = analytics.completedCount;
+    highCount = analytics.highCount;
+    mediumCount = analytics.mediumCount;
+    lowCount = analytics.lowCount;
+    memberCount = analytics.memberCount;
+    projectStats = analytics.projectStats;
+    cacheStatus = analytics.cacheStatus;
   }
 
   const totalTasks = todoCount + inProgressCount + completedCount;
@@ -140,12 +100,15 @@ export default async function AnalyticsPage() {
             <h1 className="text-xl font-semibold tracking-tight text-[#0F172A]">
               Analytics
             </h1>
+            
             <span className="rounded-full border border-[#FECACA] bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-semibold text-[#B91C1C]">
               Live
             </span>
+            
           </div>
           <p className="mt-0.5 text-sm text-[#64748B]">
-            Real-time overview of task velocity, status breakdown, and project progress.
+            Real-time overview of task velocity, status breakdown, and project
+            progress.
           </p>
         </div>
       </div>
@@ -219,7 +182,8 @@ export default async function AnalyticsPage() {
             {memberCount}
           </p>
           <p className="mt-1 text-[11px] text-[#64748B]">
-            Across {projectStats.length} project{projectStats.length === 1 ? "" : "s"}
+            Across {projectStats.length} project
+            {projectStats.length === 1 ? "" : "s"}
           </p>
         </div>
       </div>

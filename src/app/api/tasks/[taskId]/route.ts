@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { updateTaskSchema } from "@/validations/task";
+import { invalidateAnalyticsCache } from "@/lib/redis";
 
 // PATCH: Update task details, status, priority, assignee, or due date
 export async function PATCH(
@@ -78,6 +79,8 @@ export async function PATCH(
       },
     });
 
+    await invalidateAnalyticsCache(existingTask.project.workspaceId);
+
     return NextResponse.json({ task: updatedTask });
   } catch (error) {
     console.error("PATCH /api/tasks/[taskId] error:", error);
@@ -124,6 +127,8 @@ export async function DELETE(
     }
 
     await prisma.task.delete({ where: { id: taskId } });
+
+    await invalidateAnalyticsCache(existingTask.project.workspaceId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

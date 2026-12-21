@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createTaskSchema } from "@/validations/task";
+import { invalidateAnalyticsCache } from "@/lib/redis";
 
 // GET: Fetch tasks across the user's workspaces (optionally filtered by projectId)
 export async function GET(req: Request) {
@@ -121,6 +122,8 @@ export async function POST(req: Request) {
         },
       },
     });
+
+    await invalidateAnalyticsCache(project.workspaceId);
 
     return NextResponse.json({ task }, { status: 201 });
   } catch (error) {

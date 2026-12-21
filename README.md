@@ -13,22 +13,26 @@ SyncSlack is a full-stack web application focused on simplifying team collaborat
 - **Task Management:** Organize tasks using a Kanban board.
 - **Task Comments:** Add comments to tasks for better collaboration.
 - **Workspace Members:** Manage workspace membership.
+- **Analytics:** Track completion rates, task velocity, status/priority breakdowns, and per-project progress.
+- **Server-Side Caching**: Fast analytics loading powered by Upstash Redis with automatic cache invalidation on task mutations.
 - **Search:** Search across application resources.
 - **Notifications:** Application notification functionality.
 
+
 ## Tech Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | Next.js 16, React 19, TypeScript |
-| Styling | Tailwind CSS 4 |
-| Backend | Next.js API Routes |
-| Authentication | NextAuth.js v5, bcryptjs |
-| Database | PostgreSQL |
-| ORM | Prisma 7 |
-| Validation | Zod |
-| Icons | Lucide React |
-| Database Adapter | Prisma PostgreSQL Adapter |
+Category	Technologies
+Frontend	Next.js 16, React 19, TypeScript
+Styling	Tailwind CSS 4
+Backend	Next.js API Routes
+Authentication	NextAuth.js v5, bcryptjs
+Database	PostgreSQL
+Caching	Upstash Redis
+Data Fetching	SWR
+ORM	Prisma 7
+Validation	Zod
+Icons	Lucide React
+Database Adapter	Prisma PostgreSQL Adapter
 
 ## Project Structure
 
@@ -51,6 +55,10 @@ syncslack/
 │   │   ├── tasks/
 │   │   └── workspaces/
 │   ├── lib/
+│   │   ├── analytics.ts
+│   │   ├── auth.ts
+│   │   ├── prisma.ts
+│   │   └── redis.ts
 │   └── validations/
 ├── prisma.config.ts
 ├── package.json
@@ -117,7 +125,7 @@ SyncSlack is actively under development. New features, improvements, and refinem
 
 ## Author
 
-**Divya Bodake**
+**Divya Bodke**
 
 GitHub: [@Divya15072006](https://github.com/Divya15072006)
 
