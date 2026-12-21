@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+interface IncomingAttachment {
+  name: string;
+  url: string;
+  mimeType: string;
+  size: number;
+}
+
 // GET: Fetch all messages in a channel
 export async function GET(
   _req: Request,
@@ -43,11 +50,18 @@ export async function GET(
         sender: {
           select: { id: true, name: true, email: true },
         },
+        attachments: {
+          select: { id: true, name: true, url: true, mimeType: true, size: true },
+        },
       },
       orderBy: { createdAt: "asc" },
     });
 
-    return NextResponse.json({ channel, messages });
+    return NextResponse.json({
+      channel,
+      messages,
+      currentUserId: session.user.id,
+    });
   } catch (error) {
     console.error("GET /api/channels/[channelId]/messages error:", error);
     return NextResponse.json(
@@ -72,9 +86,23 @@ export async function POST(
     const body = await req.json();
     const content = String(body.content || "").trim();
 
-    if (!content) {
+    const attachments: IncomingAttachment[] = Array.isArray(body.attachments)
+      ? body.attachments.filter(
+          (att: unknown): att is IncomingAttachment =>
+            Boolean(att) &&
+            typeof att === "object" &&
+            typeof (att as IncomingAttachment).url === "string" &&
+            ((att as IncomingAttachment).url.startsWith("https://") ||
+              (att as IncomingAttachment).url.startsWith("/uploads/")) &&
+            typeof (att as IncomingAttachment).name === "string" &&
+            typeof (att as IncomingAttachment).mimeType === "string" &&
+            typeof (att as IncomingAttachment).size === "number"
+        )
+      : [];
+
+    if (!content && attachments.length === 0) {
       return NextResponse.json(
-        { error: "Message cannot be empty" },
+        { error: "Message or attachment is required" },
         { status: 400 }
       );
     }
@@ -106,10 +134,23 @@ export async function POST(
         content,
         channelId,
         senderId: session.user.id,
+        ...(attachments.length > 0 && {
+          attachments: {
+            create: attachments.map((att) => ({
+              name: att.name,
+              url: att.url,
+              mimeType: att.mimeType,
+              size: att.size,
+            })),
+          },
+        }),
       },
       include: {
         sender: {
           select: { id: true, name: true, email: true },
+        },
+        attachments: {
+          select: { id: true, name: true, url: true, mimeType: true, size: true },
         },
       },
     });
