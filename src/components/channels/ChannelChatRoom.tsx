@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, Fragment } from "react";
 import useSWR from "swr";
+import { upload } from "@vercel/blob/client";
 import {
   Hash,
   Send,
@@ -14,6 +15,9 @@ import {
   FileText,
   Download,
   X,
+  Pencil,
+  Trash2,
+  SmilePlus,
 } from "lucide-react";
 import { fetcher } from "@/lib/fetcher";
 
@@ -24,6 +28,13 @@ interface ChannelDetails {
   workspaceId: string;
 }
 
+interface WorkspaceMemberUser {
+  id: string;
+  name: string;
+  email: string;
+  lastSeenAt?: string | null;
+}
+
 interface ReadReceipt {
   id: string;
   readAt: string;
@@ -31,6 +42,16 @@ interface ReadReceipt {
     id: string;
     name: string;
     email: string;
+  };
+}
+
+interface ReactionItem {
+  id: string;
+  emoji: string;
+  userId: string;
+  user: {
+    id: string;
+    name: string;
   };
 }
 
@@ -46,24 +67,30 @@ interface MessageItem {
   id: string;
   content: string;
   createdAt: string;
+  editedAt?: string | null;
   sender: {
     id: string;
     name: string;
     email: string;
+    lastSeenAt?: string | null;
   };
   reads?: ReadReceipt[];
   attachments?: AttachmentItem[];
+  reactions?: ReactionItem[];
 }
 
 interface ChannelMessagesResponse {
   channel: ChannelDetails;
   messages: MessageItem[];
+  members?: WorkspaceMemberUser[];
   currentUserId?: string;
 }
 
 interface ChannelChatRoomProps {
   channelId: string;
 }
+
+const QUICK_EMOJIS = ["👍", "❤️", "😂", "🎉", "🚀", "👀"];
 
 const CHANNEL_THEMES: Record<
   string,
@@ -137,15 +164,43 @@ function getDateLabel(isoDate: string) {
   });
 }
 
+function isUserOnline(lastSeenAt?: string | null) {
+  if (!lastSeenAt) return false;
+  return Date.now() - new Date(lastSeenAt).getTime() < 2 * 60 * 1000;
+}
+
+function renderMessageWithMentions(text: string) {
+  const parts = text.split(/(@[\w.-]+)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("@") && part.length > 1 ? (
+      <span
+        key={idx}
+        className="rounded bg-[#DBEAFE] px-1 py-0.5 font-medium text-[#1D4ED8]"
+      >
+        {part}
+      </span>
+    ) : (
+      <Fragment key={idx}>{part}</Fragment>
+    )
+  );
+}
+
 export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
   const [openReadersId, setOpenReadersId] = useState<string | null>(null);
+  const [openReactionPickerId, setOpenReactionPickerId] = useState<
+    string | null
+  >(null);
   const [content, setContent] = useState("");
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
   const [pendingAttachments, setPendingAttachments] = useState<
     AttachmentItem[]
   >([]);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -179,37 +234,75 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
 
   const channel = data?.channel ?? null;
   const messages = data?.messages ?? [];
+  const members = data?.members ?? [];
   const currentUserId = data?.currentUserId ?? null;
   const error = actionError || (fetchError ? fetchError.message : "");
+
+  const onlineMembersCount = members.filter((m) =>
+    isUserOnline(m.lastSeenAt)
+  ).length;
+
+  const filteredMentionMembers =
+    mentionQuery === null
+      ? []
+      : members.filter(
+          (m) =>
+            m.name.toLowerCase().includes(mentionQuery.toLowerCase()) ||
+            m.email.toLowerCase().includes(mentionQuery.toLowerCase())
+        );
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, channelId]);
 
+  function handleContentChange(val: string) {
+    setContent(val);
+    const match = val.match(/(?:^|\s)@([\w.-]*)$/);
+    if (match) {
+      setMentionQuery(match[1]);
+    } else {
+      setMentionQuery(null);
+    }
+  }
+
+  function insertMention(name: string) {
+    const firstName = name.split(" ")[0];
+    setContent((prev) => prev.replace(/@[\w.-]*$/, `@${firstName} `));
+    setMentionQuery(null);
+  }
+
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > 50 * 1024 * 1024) {
+      setActionError("File size must be under 50 MB");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
 
     setActionError("");
     setUploading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
+      const blob = await upload(`uploads/${file.name}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/upload",
       });
 
-      const result = await res.json();
-      if (!res.ok) {
-        setActionError(result.error || "Failed to upload file");
-      } else if (result.attachment) {
-        setPendingAttachments((prev) => [...prev, result.attachment]);
-      }
-    } catch {
-      setActionError("Network error while uploading file");
+      setPendingAttachments((prev) => [
+        ...prev,
+        {
+          name: file.name,
+          url: blob.url,
+          mimeType: file.type,
+          size: file.size,
+        },
+      ]);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to upload file"
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -222,6 +315,7 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
 
     setActionError("");
     setSending(true);
+    setMentionQuery(null);
 
     try {
       const res = await fetch(`/api/channels/${channelId}/messages`, {
@@ -247,7 +341,7 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
                   ...current,
                   messages: [
                     ...current.messages,
-                    { ...result.message, reads: [] },
+                    { ...result.message, reads: [], reactions: [] },
                   ],
                 }
               : current,
@@ -258,6 +352,116 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
       setActionError("Network error while sending message");
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleSaveEdit(messageId: string) {
+    if (!editContent.trim()) return;
+    setActionError("");
+    setSavingEdit(true);
+
+    try {
+      const res = await fetch(
+        `/api/channels/${channelId}/messages/${messageId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: editContent }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        setActionError(result.error || "Failed to edit message");
+      } else {
+        setEditingId(null);
+        setEditContent("");
+        await mutate(
+          (current) =>
+            current
+              ? {
+                  ...current,
+                  messages: current.messages.map((m) =>
+                    m.id === messageId
+                      ? { ...m, ...result.message }
+                      : m
+                  ),
+                }
+              : current,
+          { revalidate: false }
+        );
+      }
+    } catch {
+      setActionError("Network error while editing message");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  async function handleDeleteMessage(messageId: string) {
+    if (!confirm("Delete this message?")) return;
+    setActionError("");
+
+    try {
+      const res = await fetch(
+        `/api/channels/${channelId}/messages/${messageId}`,
+        {
+          method: "DELETE",
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        setActionError(result.error || "Failed to delete message");
+      } else {
+        await mutate(
+          (current) =>
+            current
+              ? {
+                  ...current,
+                  messages: current.messages.filter((m) => m.id !== messageId),
+                }
+              : current,
+          { revalidate: false }
+        );
+      }
+    } catch {
+      setActionError("Network error while deleting message");
+    }
+  }
+
+  async function handleToggleReaction(messageId: string, emoji: string) {
+    setOpenReactionPickerId(null);
+    setActionError("");
+
+    try {
+      const res = await fetch(
+        `/api/channels/${channelId}/messages/${messageId}/reactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emoji }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) {
+        setActionError(result.error || "Failed to update reaction");
+      } else {
+        await mutate(
+          (current) =>
+            current
+              ? {
+                  ...current,
+                  messages: current.messages.map((m) =>
+                    m.id === messageId
+                      ? { ...m, reactions: result.reactions }
+                      : m
+                  ),
+                }
+              : current,
+          { revalidate: false }
+        );
+      }
+    } catch {
+      setActionError("Network error while reacting");
     }
   }
 
@@ -307,6 +511,12 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
               >
                 {messages.length} {messages.length === 1 ? "msg" : "msgs"}
               </span>
+              {members.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#475569]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                  {onlineMembersCount} online
+                </span>
+              )}
             </div>
             {channel.description && (
               <p className="truncate text-xs text-[#64748B]">
@@ -358,6 +568,8 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
             const isOwnMessage =
               currentUserId !== null && msg.sender.id === currentUserId;
 
+            const senderOnline = isUserOnline(msg.sender.lastSeenAt);
+
             const initials = msg.sender.name
               .split(" ")
               .map((n) => n[0])
@@ -370,6 +582,21 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
             );
             const hasBeenRead = otherReaders.length > 0;
             const isExpanded = openReadersId === msg.id;
+
+            // Group reactions by emoji
+            const groupedReactions = (msg.reactions || []).reduce<
+              Record<string, { count: number; users: string[]; reacted: boolean }>
+            >((acc, r) => {
+              if (!acc[r.emoji]) {
+                acc[r.emoji] = { count: 0, users: [], reacted: false };
+              }
+              acc[r.emoji].count += 1;
+              acc[r.emoji].users.push(r.user.name);
+              if (r.userId === currentUserId) {
+                acc[r.emoji].reacted = true;
+              }
+              return acc;
+            }, {});
 
             return (
               <Fragment key={msg.id}>
@@ -390,14 +617,23 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
                       : "border-[#E2E8F0] hover:border-[#CBD5E1]"
                   }`}
                 >
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-bold ${
-                      isOwnMessage
-                        ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]"
-                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]"
-                    }`}
-                  >
-                    {initials || "U"}
+                  {/* Avatar with Online/Offline Presence Dot */}
+                  <div className="relative shrink-0">
+                    <div
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-bold ${
+                        isOwnMessage
+                          ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]"
+                          : "border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]"
+                      }`}
+                    >
+                      {initials || "U"}
+                    </div>
+                    <span
+                      title={senderOnline ? "Online" : "Offline"}
+                      className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                        senderOnline ? "bg-[#10B981]" : "bg-[#CBD5E1]"
+                      }`}
+                    />
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -419,40 +655,131 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
                         </span>
                       </div>
 
-                      {/* Read Receipt Ticks */}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenReadersId(isExpanded ? null : msg.id)
-                        }
-                        title={
-                          hasBeenRead
-                            ? `Seen by ${otherReaders
-                                .map((r) => r.user.name)
-                                .join(", ")}`
-                            : "Sent"
-                        }
-                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
-                          hasBeenRead
-                            ? "border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]/70"
-                            : "border-transparent bg-[#F8FAFC] text-[#94A3B8] hover:border-[#E2E8F0] hover:text-[#64748B]"
-                        }`}
-                      >
-                        {hasBeenRead ? (
-                          <>
-                            <CheckCheck className="h-3 w-3 text-[#2563EB]" />
-                            <span>Seen by {otherReaders.length}</span>
-                          </>
-                        ) : (
-                          <Check className="h-3 w-3" />
+                      <div className="relative flex items-center gap-1">
+                        {/* Emoji Reaction Picker Toggle */}
+                        <button
+                          type="button"
+                          title="Add reaction"
+                          onClick={() =>
+                            setOpenReactionPickerId(
+                              openReactionPickerId === msg.id ? null : msg.id
+                            )
+                          }
+                          className="rounded-md p-1 text-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#2563EB]"
+                        >
+                          <SmilePlus className="h-3.5 w-3.5" />
+                        </button>
+
+                        {openReactionPickerId === msg.id && (
+                          <div className="absolute right-0 top-7 z-20 flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white p-1.5 shadow-md">
+                            {QUICK_EMOJIS.map((emoji) => (
+                              <button
+                                key={emoji}
+                                type="button"
+                                onClick={() =>
+                                  handleToggleReaction(msg.id, emoji)
+                                }
+                                className="rounded-md px-1.5 py-1 text-sm transition hover:bg-[#F1F5F9]"
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                          </div>
                         )}
-                      </button>
+
+                        {isOwnMessage && editingId !== msg.id && (
+                          <>
+                            <button
+                              type="button"
+                              title="Edit message"
+                              onClick={() => {
+                                setEditingId(msg.id);
+                                setEditContent(msg.content);
+                              }}
+                              className="rounded-md p-1 text-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#2563EB]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete message"
+                              onClick={() => handleDeleteMessage(msg.id)}
+                              className="rounded-md p-1 text-[#94A3B8] hover:bg-[#FEE2E2] hover:text-[#DC2626]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </>
+                        )}
+
+                        {/* Read Receipt Ticks */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenReadersId(isExpanded ? null : msg.id)
+                          }
+                          title={
+                            hasBeenRead
+                              ? `Seen by ${otherReaders
+                                  .map((r) => r.user.name)
+                                  .join(", ")}`
+                              : "Sent"
+                          }
+                          className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                            hasBeenRead
+                              ? "border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]/70"
+                              : "border-transparent bg-[#F8FAFC] text-[#94A3B8] hover:border-[#E2E8F0] hover:text-[#64748B]"
+                          }`}
+                        >
+                          {hasBeenRead ? (
+                            <>
+                              <CheckCheck className="h-3 w-3 text-[#2563EB]" />
+                              <span>Seen by {otherReaders.length}</span>
+                            </>
+                          ) : (
+                            <Check className="h-3 w-3" />
+                          )}
+                        </button>
+                      </div>
                     </div>
 
-                    {msg.content && (
-                      <p className="mt-1.5 break-words text-sm leading-relaxed text-[#0F172A]">
-                        {msg.content}
-                      </p>
+                    {editingId === msg.id ? (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          className="flex-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={savingEdit || !editContent.trim()}
+                          onClick={() => handleSaveEdit(msg.id)}
+                          className="rounded-md bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
+                        >
+                          {savingEdit ? "Saving..." : "Save"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(null);
+                            setEditContent("");
+                          }}
+                          className="rounded-md border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F8FAFC]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      msg.content && (
+                        <p className="mt-1.5 break-words text-sm leading-relaxed text-[#0F172A]">
+                          {renderMessageWithMentions(msg.content)}
+                          {msg.editedAt && (
+                            <span className="ml-1.5 text-[10px] text-[#94A3B8]">
+                              (edited)
+                            </span>
+                          )}
+                        </p>
+                      )
                     )}
 
                     {/* Attachments */}
@@ -513,6 +840,32 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
                       </div>
                     )}
 
+                    {/* Reactions Row */}
+                    {Object.keys(groupedReactions).length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {Object.entries(groupedReactions).map(
+                          ([emoji, info]) => (
+                            <button
+                              key={emoji}
+                              type="button"
+                              title={info.users.join(", ")}
+                              onClick={() => handleToggleReaction(msg.id, emoji)}
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${
+                                info.reacted
+                                  ? "border-[#93C5FD] bg-[#EFF6FF] text-[#1D4ED8]"
+                                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#CBD5E1]"
+                              }`}
+                            >
+                              <span>{emoji}</span>
+                              <span className="text-[11px] tabular-nums">
+                                {info.count}
+                              </span>
+                            </button>
+                          )
+                        )}
+                      </div>
+                    )}
+
                     {/* Expandable "Read by" details */}
                     {isExpanded && (
                       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#F1F5F9] pt-2 text-[11px] text-[#475569]">
@@ -550,8 +903,37 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
       {/* Message Composer */}
       <form
         onSubmit={handleSendMessage}
-        className="space-y-2 border-t border-[#E2E8F0] bg-white p-3.5 sm:p-4"
+        className="relative space-y-2 border-t border-[#E2E8F0] bg-white p-3.5 sm:p-4"
       >
+        {/* @Mention Autocomplete Dropdown */}
+        {mentionQuery !== null && filteredMentionMembers.length > 0 && (
+          <div className="absolute bottom-full left-4 z-30 mb-1 w-64 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-lg">
+            <div className="border-b border-[#F1F5F9] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+              Mention member
+            </div>
+            <div className="max-h-44 overflow-y-auto p-1">
+              {filteredMentionMembers.map((member) => {
+                const memberOnline = isUserOnline(member.lastSeenAt);
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    onClick={() => insertMention(member.name)}
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
+                  >
+                    <span className="truncate font-medium">{member.name}</span>
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        memberOnline ? "bg-[#10B981]" : "bg-[#CBD5E1]"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {error && (
           <p className="rounded-lg border border-[#FECACA] bg-[#FEE2E2] px-3 py-1.5 text-xs font-medium text-[#B91C1C]">
             {error}
@@ -615,8 +997,8 @@ export default function ChannelChatRoom({ channelId }: ChannelChatRoomProps) {
           <input
             type="text"
             value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder={`Message #${channel.name}...`}
+            onChange={(e) => handleContentChange(e.target.value)}
+            placeholder={`Message #${channel.name}... (type @ to mention)`}
             className="flex-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
           />
 

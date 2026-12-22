@@ -9,7 +9,7 @@ interface IncomingAttachment {
   size: number;
 }
 
-// GET: Fetch all messages in a channel
+// GET: Fetch all messages, workspace members (for @mentions & presence), and update lastSeenAt
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ channelId: string }> }
@@ -44,22 +44,66 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const messages = await prisma.message.findMany({
-      where: { channelId },
-      include: {
-        sender: {
-          select: { id: true, name: true, email: true },
-        },
-        attachments: {
-          select: { id: true, name: true, url: true, mimeType: true, size: true },
-        },
-      },
-      orderBy: { createdAt: "asc" },
+    // Update current user's presence timestamp
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: { lastSeenAt: new Date() },
     });
+
+    const [messages, workspaceMembers] = await Promise.all([
+      prisma.message.findMany({
+        where: { channelId },
+        include: {
+          sender: {
+            select: { id: true, name: true, email: true, lastSeenAt: true },
+          },
+          attachments: {
+            select: {
+              id: true,
+              name: true,
+              url: true,
+              mimeType: true,
+              size: true,
+            },
+          },
+          reads: {
+            select: {
+              id: true,
+              readAt: true,
+              user: {
+                select: { id: true, name: true, email: true },
+              },
+            },
+          },
+          reactions: {
+            select: {
+              id: true,
+              emoji: true,
+              userId: true,
+              user: {
+                select: { id: true, name: true },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.workspaceMember.findMany({
+        where: { workspaceId: channel.workspaceId },
+        select: {
+          user: {
+            select: { id: true, name: true, email: true, lastSeenAt: true },
+          },
+        },
+      }),
+    ]);
+
+    const members = workspaceMembers.map((wm) => wm.user);
 
     return NextResponse.json({
       channel,
       messages,
+      members,
       currentUserId: session.user.id,
     });
   } catch (error) {
@@ -129,6 +173,12 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // Update sender's presence timestamp
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: { lastSeenAt: new Date() },
+    });
+
     const message = await prisma.message.create({
       data: {
         content,
@@ -147,10 +197,35 @@ export async function POST(
       },
       include: {
         sender: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true, email: true, lastSeenAt: true },
         },
         attachments: {
-          select: { id: true, name: true, url: true, mimeType: true, size: true },
+          select: {
+            id: true,
+            name: true,
+            url: true,
+            mimeType: true,
+            size: true,
+          },
+        },
+        reads: {
+          select: {
+            id: true,
+            readAt: true,
+            user: {
+              select: { id: true, name: true, email: true },
+            },
+          },
+        },
+        reactions: {
+          select: {
+            id: true,
+            emoji: true,
+            userId: true,
+            user: {
+              select: { id: true, name: true },
+            },
+          },
         },
       },
     });
